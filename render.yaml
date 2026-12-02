@@ -1,0 +1,16 @@
+# Render Blueprint: deploys the FastAPI API and the static UI as ONE web service.
+# main.py already serves ./static at "/", so no separate static site is needed.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: credit-risk-app
+    runtime: python
+    plan: free
+    region: frankfurt            # closest to the Netherlands; change if your users are elsewhere
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /           # serves static/index.html (main.py has no /health route)
+    autoDeploy: true             # redeploy on every push to the connected branch
+    envVars:
+      - key: PYTHON_VERSION      # the version this project was tested on
+        value: 3.12.3
