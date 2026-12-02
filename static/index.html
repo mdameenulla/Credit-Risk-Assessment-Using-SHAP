@@ -1,0 +1,256 @@
+<!--
+  Card styling adapted from Uiverse.io by Gidarx - https://uiverse.io/Gidarx/clever-panther-6
+  MIT License, Copyright (c) Gidarx (Gidarx)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Credit Risk Assessment</title>
+  <meta name="description" content="Predict the probability that a loan applicant will default, powered by a calibrated XGBoost model." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <p class="eyebrow">Credit Risk Assessment</p>
+      <h1>Will this applicant default?</h1>
+      <p class="lede">Enter the loan application details. A calibrated XGBoost model returns the
+        probability of default and a Low / High risk decision.</p>
+    </header>
+
+    <div class="layout">
+      <!-- ============ INPUT CARD ============ -->
+      <section class="card card--form" aria-labelledby="form-title">
+        <div class="glow" aria-hidden="true"></div>
+
+        <div class="card-inner">
+          <div class="card-head">
+            <div class="head-left">
+              <div class="icon-box">
+                <svg class="icon" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+                  <path d="M9 8m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+                  <path d="M15 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+                  <path d="M4 20l14 0"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 id="form-title" class="title">Loan Application</h2>
+                <p class="subtitle">11 inputs · all fields required</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="presets" role="group" aria-label="Load an example applicant">
+            <span class="presets-label">Try an example</span>
+            <button type="button" class="chip" data-preset="low">Low risk</button>
+            <button type="button" class="chip" data-preset="borderline">Borderline</button>
+            <button type="button" class="chip" data-preset="high">High risk</button>
+            <button type="button" class="chip chip--ghost" id="reset-btn">Clear</button>
+          </div>
+
+          <form id="loan-form" novalidate autocomplete="off">
+            <!-- Applicant -->
+            <fieldset class="section">
+              <legend class="section-title">
+                <span class="icon-box icon-box--sm"><svg class="icon icon--sm" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg></span>
+                Applicant
+              </legend>
+              <div class="grid">
+                <div class="field">
+                  <label for="person_age">Age</label>
+                  <div class="control"><input id="person_age" name="person_age" type="number" inputmode="numeric" step="1" placeholder="e.g. 28" /><span class="affix affix--right">yrs</span></div>
+                  <p class="msg" data-for="person_age"></p>
+                </div>
+                <div class="field">
+                  <label for="person_income">Annual income</label>
+                  <div class="control"><span class="affix affix--left">$</span><input id="person_income" name="person_income" class="has-left" type="number" inputmode="decimal" step="any" placeholder="e.g. 60000" /></div>
+                  <p class="msg" data-for="person_income"></p>
+                </div>
+                <div class="field">
+                  <label for="person_home_ownership">Home ownership</label>
+                  <div class="control"><select id="person_home_ownership" name="person_home_ownership">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="RENT">Rent</option>
+                    <option value="MORTGAGE">Mortgage</option>
+                    <option value="OWN">Own</option>
+                    <option value="OTHER">Other</option>
+                  </select></div>
+                  <p class="msg" data-for="person_home_ownership"></p>
+                </div>
+                <div class="field">
+                  <label for="person_emp_length">Employment length</label>
+                  <div class="control"><input id="person_emp_length" name="person_emp_length" type="number" inputmode="decimal" step="any" placeholder="e.g. 5" /><span class="affix affix--right">yrs</span></div>
+                  <p class="msg" data-for="person_emp_length"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Loan -->
+            <fieldset class="section">
+              <legend class="section-title">
+                <span class="icon-box icon-box--sm"><svg class="icon icon--sm" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M14.8 9a2 2 0 0 0 -1.8 -1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1 -1.8 -1"></path><path d="M12 6v2m0 8v2"></path></svg></span>
+                Loan
+              </legend>
+              <div class="grid">
+                <div class="field">
+                  <label for="loan_intent">Loan purpose</label>
+                  <div class="control"><select id="loan_intent" name="loan_intent">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="EDUCATION">Education</option>
+                    <option value="MEDICAL">Medical</option>
+                    <option value="VENTURE">Venture / business</option>
+                    <option value="PERSONAL">Personal</option>
+                    <option value="DEBTCONSOLIDATION">Debt consolidation</option>
+                    <option value="HOMEIMPROVEMENT">Home improvement</option>
+                  </select></div>
+                  <p class="msg" data-for="loan_intent"></p>
+                </div>
+                <div class="field">
+                  <label for="loan_grade">Loan grade <span class="hint">A best → G worst</span></label>
+                  <div class="control"><select id="loan_grade" name="loan_grade">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+                    <option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option>
+                  </select></div>
+                  <p class="msg" data-for="loan_grade"></p>
+                </div>
+                <div class="field">
+                  <label for="loan_amnt">Loan amount</label>
+                  <div class="control"><span class="affix affix--left">$</span><input id="loan_amnt" name="loan_amnt" class="has-left" type="number" inputmode="decimal" step="any" placeholder="e.g. 9000" /></div>
+                  <p class="msg" data-for="loan_amnt"></p>
+                </div>
+                <div class="field">
+                  <label for="loan_int_rate">Interest rate</label>
+                  <div class="control"><input id="loan_int_rate" name="loan_int_rate" type="number" inputmode="decimal" step="any" placeholder="e.g. 11.5" /><span class="affix affix--right">%</span></div>
+                  <p class="msg" data-for="loan_int_rate"></p>
+                </div>
+              </div>
+
+              <div class="computed" aria-live="polite">
+                <div>
+                  <p class="stat-label">Loan as % of income</p>
+                  <p class="computed-note">Calculated automatically: loan amount ÷ annual income</p>
+                </div>
+                <p class="computed-value" id="pct-income">—</p>
+              </div>
+              <p class="msg msg--block" data-for="loan_percent_income"></p>
+            </fieldset>
+
+            <!-- Credit history -->
+            <fieldset class="section">
+              <legend class="section-title">
+                <span class="icon-box icon-box--sm"><svg class="icon icon--sm" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M12 7v5l3 3"></path></svg></span>
+                Credit history
+              </legend>
+              <div class="grid">
+                <div class="field">
+                  <span class="label" id="default-label">Previous default on file?</span>
+                  <div class="segmented" role="radiogroup" aria-labelledby="default-label">
+                    <input type="radio" id="default-n" name="cb_person_default_on_file" value="N" checked />
+                    <label for="default-n">No</label>
+                    <input type="radio" id="default-y" name="cb_person_default_on_file" value="Y" />
+                    <label for="default-y">Yes</label>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cb_person_cred_hist_length">Credit history length</label>
+                  <div class="control"><input id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" type="number" inputmode="numeric" step="1" placeholder="e.g. 4" /><span class="affix affix--right">yrs</span></div>
+                  <p class="msg" data-for="cb_person_cred_hist_length"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="notice" id="range-notice" hidden role="status"></div>
+
+            <div class="card-foot">
+              <button type="submit" class="btn" id="submit-btn"><span class="btn-label">Assess Risk</span></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ RESULT CARD ============ -->
+      <aside class="card card--result" id="result-card" data-state="idle" aria-labelledby="result-title">
+        <div class="glow" aria-hidden="true"></div>
+
+        <div class="card-inner">
+          <div class="card-head">
+            <div class="head-left">
+              <div class="icon-box">
+                <svg class="icon" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l8 4v5c0 5 -3.5 8 -8 9c-4.5 -1 -8 -4 -8 -9v-5z"></path>
+                  <path d="M9 12l2 2l4 -4"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 id="result-title" class="title">Risk Assessment</h2>
+                <p class="subtitle" id="updated-at">Waiting for an application</p>
+              </div>
+            </div>
+            <span class="verdict" id="verdict" hidden></span>
+          </div>
+
+          <div class="stats" aria-live="polite">
+            <div class="stat stat--left">
+              <p class="stat-label">Default probability</p>
+              <p class="stat-value" id="prob-value">—</p>
+              <p class="stat-delta" id="prob-delta">&nbsp;</p>
+            </div>
+            <div class="stat stat--right">
+              <p class="stat-label">Decision threshold</p>
+              <p class="stat-value" id="thr-value">—</p>
+              <p class="stat-delta stat-delta--muted">Flagged if ≥ cut-off</p>
+            </div>
+          </div>
+
+          <div class="chart">
+            <svg class="chart-svg" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="aurora-gradient-v2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" class="grad-top" stop-opacity="0.2"></stop>
+                  <stop offset="100%" class="grad-bottom" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+              <path id="curve" class="curve" d="M0,65 C50,20 80,80 150,70 S250,50 300,85" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+              <path d="M0,100 L0,65 C50,20 80,80 150,70 S250,50 300,85 L300,100 Z" fill="url(#aurora-gradient-v2)"></path>
+            </svg>
+            <div class="thr-line" id="thr-line" hidden><span>cut-off</span></div>
+            <div class="marker" id="marker" hidden>
+              <div class="marker-pulse"></div>
+              <div class="marker-dot"></div>
+            </div>
+          </div>
+          <div class="axis" aria-hidden="true"><span>0%</span><span>Probability of default</span><span>100%</span></div>
+
+          <div class="result-body">
+            <p class="placeholder" id="placeholder">Fill in the application and press <strong>Assess Risk</strong> to see the model's decision here.</p>
+            <p class="error" id="error-box" role="alert" hidden></p>
+            <div id="flags-wrap" hidden>
+              <p class="stat-label">Dataset risk flags</p>
+              <ul class="flags" id="flags"></ul>
+              <p class="fineprint">Flags reflect historical patterns found in the training data, not the model's own reasoning.</p>
+            </div>
+            <details class="payload" id="payload-wrap" hidden>
+              <summary>API request &amp; response</summary>
+              <pre id="payload"></pre>
+            </details>
+          </div>
+
+          <div class="card-foot">
+            <button type="button" class="btn" id="edit-btn">Edit Application</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="page-foot">
+      Educational project. Not for real lending decisions. Model: calibrated XGBoost · Endpoint: <code>POST /predict</code>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

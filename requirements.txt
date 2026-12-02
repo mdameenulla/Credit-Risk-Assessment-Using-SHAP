@@ -1,0 +1,11 @@
+# --- API / serving ---
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+
+# --- Model runtime (the .pkl files are version-sensitive: keep these pinned) ---
+scikit-learn==1.9.1
+xgboost==3.4.1
+pandas>=2.2
+numpy>=2.0
+joblib>=1.4
